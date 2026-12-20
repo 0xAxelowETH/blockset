@@ -26,3 +26,5 @@ Static HTML, CSS and JavaScript. There is no build step and there are no depende
 - Text from a chain, an API or a user is untrusted. Use `textContent`, or escape it before `innerHTML`.
 - Never put a private key or a paid RPC key in these files. Everything here is public to visitors.
 - Label sample numbers as samples. Do not invent audits, partners, users or returns.
+
+Every page has `og:` tags that point at this repo's demo site. When you copy a page into another project, change `og:url` and `og:image` to that project's own address.

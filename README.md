@@ -4,7 +4,9 @@
 
 Page templates, loaders and themes for crypto apps on Base. Plain HTML, CSS and JavaScript: no framework, no build, no packages to install.
 
-![Blockset gallery: a globe made of blocks beside the headline "Start your Base app from a block."](docs/img/index.png)
+**[Open the live demo](https://0xaxeloweth.github.io/blockset/)**
+
+[![Blockset gallery: a globe made of blocks beside the headline "Start your Base app from a block."](docs/img/index.png)](https://0xaxeloweth.github.io/blockset/)
 
 ## Start
 
