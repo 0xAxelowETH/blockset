@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="arcade" data-intro="mine" data-intro-text="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLOKY</title>
+<meta name="description" content="A token page with contract, supply and launch progress.">
+<link rel="stylesheet" href="../core/blocks.css">
+<link rel="stylesheet" href="../core/loaders.css">
+<script src="../core/blocks.js"></script>
+<style>
+.hero{display:grid;grid-template-columns:7fr 5fr;gap:40px;align-items:center;padding-block:32px 72px}
+.hero h1{font-size:clamp(46px,7.4vw,100px)}
+.hero p{font-size:19px;max-width:40ch;margin-block:22px 26px}
+.mascot{aspect-ratio:1;overflow:hidden;background:var(--pop);display:grid;place-items:end center}.mascot svg{width:82%}
+.tick{background:var(--ink);color:var(--bg);overflow:hidden;font:600 22px/1 var(--display);white-space:nowrap}
+.tick div{display:inline-block;padding:18px 0;animation:run 40s linear infinite}.tick span{margin-right:48px}
+@keyframes run{to{transform:translateX(-50%)}}
+.launch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:48px}.launch>*{padding:28px;display:grid;gap:18px;align-content:start}
+.meter{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;height:44px}.meter i{background:var(--soft)}.meter i.on{background:var(--accent)}
+.big{font:600 64px/1 var(--display)}
+.share{display:grid;gap:20px}.share li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;font-weight:600}.share b{grid-column:1/3;height:22px;background:var(--c);border:3px solid var(--ink)}
+.buy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:48px}.buy li{padding:26px}.buy h3{font:600 28px/1.1 var(--display);margin-bottom:10px}
+.blue{background:var(--accent);color:var(--on-accent)}.blue .panel{color:var(--ink)}
+@media(max-width:820px){.hero,.launch,.buy{grid-template-columns:minmax(0,1fr)}.mascot{max-width:420px}}
+@media(prefers-reduced-motion:reduce){.tick div{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="wrap"><a class="logo" href="#main">BLOKY</a><nav aria-label="Main"><a class="opt" href="#launch">Launch</a><a class="opt" href="#buy">How to buy</a><button data-connect>Connect</button></nav></div></header>
+<main id="main">
+<section class="wrap hero"><div><h1>A very small block with big plans.</h1><p>BLOKY is a sample memecoin on Base. It has a face, a contract address and no promises.</p>
+<div class="row"><a class="btn" href="#buy">How to buy</a><button class="addr" data-copy="0x0000000000000000000000000000000000000000" aria-label="Copy contract address"><span>0x0000…0000</span><b>Copy</b></button></div></div>
+<div class="mascot panel"><svg viewBox="0 0 16 15" shape-rendering="crispEdges" role="img" aria-label="Bloky, a square blue character waving">
+<path fill="#17102b" d="M2 2h11v11H2zM0 6h2v2H0zM13 5h1V3h2v3h-1v2h-2zM4 13h2v2H4zM9 13h2v2H9z"/><path fill="#2b2bff" d="M3 3h9v9H3z"/><path fill="#6d7bff" d="M3 3h9v1H3zM3 4h1v8H3z"/><path fill="#1616b8" d="M4 11h8v1H4zM11 4h1v8h-1z"/><path fill="#fff" d="M4 5h3v3H4zM8 5h3v3H8z"/><path fill="#17102b" d="M6 6h1v2H6zM10 6h1v2h-1zM6 9h3v1H6z"/><path fill="#ff4f8b" d="M4 8h1v1H4zM10 8h1v1h-1z"/></svg></div></section>
+<div class="tick" aria-hidden="true"><div id="tick"></div></div>
+<section class="band" id="launch"><div class="wrap"><h2>Launch progress</h2><div class="launch">
+<div class="panel"><div class="big">65%</div><div class="meter" id="meter" role="img" aria-label="65 percent of the launch goal"></div><p>13 of 20 ETH raised. At 20 ETH the pool opens and liquidity is locked.</p><p class="mute">Sample figures.</p></div>
+<div class="panel"><h3>Where one billion BLOKY go</h3><ul class="share">
+<li><span>Public launch</span><span>80%</span><b style="--c:var(--accent);width:80%"></b></li>
+<li><span>Liquidity</span><span>15%</span><b style="--c:var(--pop);width:15%"></b></li>
+<li><span>Team, locked 12 months</span><span>5%</span><b style="--c:var(--mid);width:5%"></b></li></ul></div>
+</div></div></section>
+<section class="band blue" id="buy"><div class="wrap"><h2>How to buy</h2><ol class="buy">
+<li class="panel"><h3>Get a wallet</h3><p>Install one you trust and write the recovery phrase on paper.</p></li>
+<li class="panel"><h3>Bring ETH to Base</h3><p>Buy on an exchange that withdraws to Base, or bridge from Ethereum.</p></li>
+<li class="panel"><h3>Check, then swap</h3><p>Compare the contract address with the one on this page before you confirm.</p></li></ol></div></section>
+</main>
+<footer class="foot"><div class="wrap"><span>BLOKY is a sample token and does not exist. Tokens can lose all their value.</span><a href="#main">Back to top</a></div></footer>
+<script>
+document.getElementById('meter').innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<13?'on':''}"></i>`).join('');
+document.getElementById('tick').innerHTML='<span>BLOKY on Base</span><span>one block at a time</span><span>square since day one</span>'.repeat(8);
+</script>
+</body>
+</html>

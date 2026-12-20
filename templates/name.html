@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="arcade" data-intro="shutter">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nametag</title>
+<meta name="description" content="Search for and claim an onchain name.">
+<link rel="stylesheet" href="../core/blocks.css">
+<link rel="stylesheet" href="../core/loaders.css">
+<script src="../core/blocks.js"></script>
+<script src="../core/pixels.js" defer></script>
+<style>
+.hero{display:grid;justify-items:center;text-align:center;padding-block:16px 64px;gap:22px}.hero h1{max-width:13ch;font-size:clamp(46px,8vw,108px)}
+form{display:flex;width:min(640px,100%);margin-top:10px}form .input{border-right:0;font:600 clamp(20px,3vw,28px) var(--display);min-height:68px;border-radius:0}form .btn{min-height:68px;border-color:var(--line)}
+.say{min-height:28px;font-weight:600}
+.tagcard{position:relative;width:min(560px,100%);aspect-ratio:8/4.4;background:var(--accent);color:var(--on-accent);border:var(--bw) solid var(--line);box-shadow:var(--shadow);display:grid;align-content:space-between;padding:clamp(18px,4vw,32px);text-align:left;overflow:hidden}
+.tagcard b{font:600 clamp(22px,5vw,42px)/1.05 var(--display);overflow-wrap:anywhere}.tagcard canvas{position:absolute;right:18px;top:18px;width:120px;--accent:var(--pop);--ink:var(--on-accent)}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}.prices li{padding:24px}.prices b{font:600 44px/1.1 var(--display);display:block;margin-top:8px}
+@media(max-width:720px){.prices{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="#">nametag</a><nav aria-label="Main"><a class="opt" href="#prices">Prices</a><button data-connect>Connect</button></nav></div></header>
+<main>
+<section class="wrap hero"><h1>Trade 42 characters for one&nbsp;name</h1>
+<form id="f" role="search"><input class="input" id="name" aria-label="Name" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" value="blocky"><button class="btn">Check</button></form>
+<p class="say" id="say" role="status"></p>
+<div class="tagcard"><canvas data-pixel="jump" aria-hidden="true"></canvas><span class="mono">Yours for a year</span><div><b id="show"></b><div class="mono" style="margin-top:8px">0x71C7…976F</div></div></div>
+<button class="btn" id="claim" disabled>Claim</button></section>
+<section class="band" id="prices"><div class="wrap"><h2>Shorter names cost more</h2><ul class="prices"><li class="panel">3 letters<b>0.1 ETH</b></li><li class="panel">4 letters<b>0.01 ETH</b></li><li class="panel">5 or more<b>0.001 ETH</b></li></ul></div></section>
+</main>
+<footer class="foot"><div class="wrap"><span>Sample service and prices. Connect a real name registry before you publish this page.</span></div></footer>
+<script>
+const $=id=>document.getElementById(id),END='.example.eth',TAKEN=['base','blocky','alice','wallet'];let good=null,run=0;
+const price=n=>n.length===3?.1:n.length===4?.01:.001;
+const rule=n=>n.length<3?'Use at least 3 characters':!/^[a-z0-9-]+$/.test(n)?'Use letters, numbers and hyphens only':/^-|-$/.test(n)?'A name cannot start or end with a hyphen':'';
+const show=()=>{const n=$('name').value.trim().toLowerCase();$('show').textContent=(n||'yourname')+END;good=null;run++;$('claim').disabled=true;$('claim').textContent='Claim';$('say').textContent=n?rule(n):'';return n};
+const check=()=>{const n=show();if(!n||rule(n)){$('say').textContent=rule(n||'');return}const me=run;$('say').textContent='Checking…';
+// Replace this timeout with a call to your registry.
+setTimeout(()=>{if(me!==run)return;if(TAKEN.includes(n)){$('say').textContent=`${n+END} is taken. Try ${n}-onbase`;return}good=n;$('say').textContent=`${n+END} is free`;$('claim').disabled=false;$('claim').textContent=`Claim for ${price(n)} ETH (demo)`},700)};
+$('name').oninput=show;$('f').onsubmit=e=>{e.preventDefault();check()};
+$('claim').onclick=()=>{const n=good;if(!n)return;$('claim').disabled=true;const t=Blocks.toast('Waiting for a block…','wait',0);setTimeout(()=>{t.remove();TAKEN.push(n);Blocks.toast(`${n+END} is yours (demo)`);$('say').textContent='Claimed'},2000)};
+check();
+</script>
+</body>
+</html>

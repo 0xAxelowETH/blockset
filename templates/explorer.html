@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="midnight" data-intro="dissolve">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block explorer</title>
+<meta name="description" content="Live blocks from Base mainnet.">
+<link rel="stylesheet" href="../core/blocks.css">
+<link rel="stylesheet" href="../core/loaders.css">
+<script src="../core/blocks.js"></script>
+<script src="../core/pixels.js" defer></script>
+<style>
+main{padding-block:12px 72px}.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:28px}.top h1{font-size:clamp(44px,9vw,120px)}
+.facts{display:grid;grid-template-columns:repeat(3,auto);gap:8px 32px}.facts dd{font:600 22px/1.3 var(--mono)}.facts dt{font-size:14px;color:var(--mute);grid-row:1}
+.tape{display:flex;gap:6px;overflow:hidden;margin-bottom:28px}.tape button{flex:0 0 104px;height:128px;border:var(--bw) solid var(--line);background:var(--panel);padding:10px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font:500 13px var(--mono);position:relative;overflow:hidden}
+.tape i{position:absolute;inset:auto 0 0;height:var(--h);background:repeating-linear-gradient(0deg,var(--mid) 0 6px,transparent 6px 8px)}.tape span{position:relative}.tape [aria-pressed=true]{border-color:var(--accent)}.tape [aria-pressed=true] i{background:repeating-linear-gradient(0deg,var(--accent) 0 6px,transparent 6px 8px)}
+.one{padding:24px}.one dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px 20px;margin-top:18px}.one dt{color:var(--mute)}.one dd{font-family:var(--mono);font-size:15px;overflow-wrap:anywhere}
+.wait{display:grid;justify-items:center;gap:16px;padding:56px 16px;text-align:center}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.facts{justify-content:start;gap:8px 22px}.one dl{grid-template-columns:minmax(0,1fr);gap:2px}.one dd{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="#">blocks</a><nav aria-label="View"><button id="hold" aria-pressed="false">Pause</button></nav></div></header>
+<main class="wrap">
+<div class="wait" id="wait" role="status"><canvas data-pixel="snake" style="width:180px" aria-hidden="true"></canvas><p id="note">Reading the latest blocks from Base…</p><button class="btn alt" id="again" hidden>Try again</button></div>
+<div id="live" hidden>
+<div class="top"><div><p class="mute">Latest block</p><h1 id="num"></h1></div><dl class="facts"><dt>Transactions</dt><dd id="txs"></dd><dt>Gas used</dt><dd id="gas"></dd><dt>Base fee</dt><dd id="fee"></dd></dl></div>
+<div class="tape" id="tape" aria-label="Recent blocks"></div>
+<section class="panel one"><h3 id="title"></h3><dl id="info"></dl></section>
+<p class="mute" style="margin-top:20px;font-size:14px">Live data from the public Base endpoint. Bar height shows transactions compared with the busiest block here.</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),RPC='https://mainnet.base.org',KEEP=14;
+let blocks=[],picked=null,paused=false,timer,fails=0;
+const call=async list=>{const r=await fetch(RPC,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(list.map(([method,params],id)=>({jsonrpc:'2.0',id,method,params})))});
+if(!r.ok)throw Error(r.status);const j=await r.json();if(!Array.isArray(j)||j.some(x=>x.error))throw Error('rpc');return j.sort((a,b)=>a.id-b.id).map(x=>x.result)};
+const n=h=>parseInt(h,16),num=v=>v.toLocaleString('en-US'),gwei=h=>(n(h)/1e9).toLocaleString('en-US',{maximumSignificantDigits:3})+' gwei';
+const draw=()=>{const top=blocks[0],max=Math.max(...blocks.map(b=>b.transactions.length),1),b=blocks.find(x=>x.number===picked)||top;
+$('num').textContent=num(n(top.number));$('txs').textContent=num(top.transactions.length);$('gas').textContent=(n(top.gasUsed)/n(top.gasLimit)*100).toFixed(1)+'%';$('fee').textContent=gwei(top.baseFeePerGas);
+$('tape').replaceChildren(...blocks.map(x=>{const e=document.createElement('button');e.dataset.n=x.number;e.setAttribute('aria-pressed',x===b);e.setAttribute('aria-label',`Block ${num(n(x.number))}, ${x.transactions.length} transactions`);e.style.setProperty('--h',x.transactions.length/max*70+'%');
+const bar=document.createElement('i'),a=document.createElement('span');a.textContent='…'+String(n(x.number)).slice(-5);e.append(bar,a);return e}));
+$('title').textContent='Block '+num(n(b.number));
+$('info').replaceChildren(...[['Hash',b.hash],['Time',new Date(n(b.timestamp)*1000).toLocaleString()],['Transactions',num(b.transactions.length)],['Gas used',`${num(n(b.gasUsed))} of ${num(n(b.gasLimit))}`],['Base fee',gwei(b.baseFeePerGas)],['Parent',b.parentHash]].flatMap(([k,v])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return[t,d]}))};
+const tick=async()=>{clearTimeout(timer);try{
+const head=n((await call([['eth_blockNumber',[]]]))[0]),last=blocks[0]?n(blocks[0].number):head-8,from=Math.max(last+1,head-7);
+if(head>=from){const got=await call(Array.from({length:head-from+1},(_,i)=>['eth_getBlockByNumber',['0x'+(from+i).toString(16),false]]));blocks=[...got.filter(Boolean).reverse(),...blocks].slice(0,KEEP)}
+if(!blocks.length)throw Error('empty');fails=0;$('wait').hidden=true;$('live').hidden=false;draw()}
+catch{fails++;if(!blocks.length){$('note').textContent='Could not reach the Base endpoint. Check your connection, or set your own RPC in the code.';$('again').hidden=false;return}}
+if(!paused)timer=setTimeout(tick,Math.min(30000,4000*(fails+1)))};
+$('again').onclick=()=>{$('again').hidden=true;$('note').textContent='Reading the latest blocks from Base…';tick()};
+$('tape').onclick=e=>{const b=e.target.closest('[data-n]');if(b){picked=b.dataset.n;draw()}};
+$('hold').onclick=()=>{paused=!paused;$('hold').textContent=paused?'Resume':'Pause';$('hold').setAttribute('aria-pressed',paused);paused?clearTimeout(timer):tick()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else if(!paused)tick()});
+tick();
+</script>
+</body>
+</html>

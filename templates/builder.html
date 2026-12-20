@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="receipt" data-intro="hash" data-intro-text="0xrin.base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rin Okafor</title>
+<meta name="description" content="A one-page site for a person building onchain.">
+<link rel="stylesheet" href="../core/blocks.css">
+<link rel="stylesheet" href="../core/loaders.css">
+<script src="../core/blocks.js"></script>
+<style>
+.sheet{width:min(760px,100% - 32px);margin:28px auto 72px;background:var(--panel);padding:clamp(24px,6vw,64px);
+mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 50% 100%/24px 12px repeat-x}
+.sheet h1{font-size:clamp(44px,9vw,88px)}
+.pic{height:220px;margin-block:32px;border-block:1px dashed var(--line)}
+.sheet section{border-top:1px dashed var(--line);padding-block:30px}.sheet h2{font-size:24px;margin-bottom:18px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:12px 0;text-decoration:none}.item b{font-weight:500;font-size:18px}.item:hover b{text-decoration:underline}.item span{color:var(--mute);grid-column:1}.item em{font-style:normal;grid-row:1;grid-column:2}
+.sum{display:flex;justify-content:space-between;font-size:clamp(20px,4vw,30px);font-weight:500}
+.code{height:72px;margin-top:24px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 9px,transparent 9px 11px,var(--ink) 11px 12px,transparent 12px 17px)}
+</style>
+</head>
+<body>
+<main class="sheet">
+<h1>Rin Okafor</h1><p style="margin-top:18px;max-width:48ch">Solidity and interface work, mostly on Base. I like small contracts and screens that say what they do.</p>
+<div class="pic"><canvas data-field="life" data-cell="8" aria-hidden="true"></canvas></div>
+<section style="border:0;padding-top:0"><h2>Built</h2>
+<a class="item" href="#"><b>Tab</b><em>2026</em><span>Split a bill in USDC from a group chat</span></a>
+<a class="item" href="#"><b>Gaslight</b><em>2026</em><span>Shows what a call will cost before you sign</span></a>
+<a class="item" href="#"><b>Dovetail</b><em>2025</em><span>Vesting contract, 140 lines, no admin key</span></a>
+<a class="item" href="#"><b>Pocket Mint</b><em>2024</em><span>Open editions from a phone</span></a></section>
+<section><h2>Reach me</h2>
+<a class="item" href="#"><b>X</b><em>@example</em></a><a class="item" href="#"><b>Farcaster</b><em>@example</em></a><a class="item" href="#"><b>GitHub</b><em>example</em></a></section>
+<section><div class="sum"><span>Open for work</span><span>From May</span></div></section>
+<section style="padding-bottom:12px"><button class="addr" data-copy="rin.example.eth"><span>rin.example.eth</span><b>Copy</b></button><div class="code" aria-hidden="true"></div><p class="mute" style="margin-top:14px;font-size:14px">Sample person. Replace with yours.</p></section>
+</main>
+</body>
+</html>

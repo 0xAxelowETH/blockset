@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="midnight" data-intro="hash" data-intro-text="opening soon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nightshift</title>
+<meta name="description" content="A coming-soon page with a countdown and waitlist form.">
+<link rel="stylesheet" href="../core/blocks.css">
+<link rel="stylesheet" href="../core/loaders.css">
+<script src="../core/blocks.js"></script>
+<script src="../core/crab.js" defer></script>
+<style>
+main{min-height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.txt{padding:40px 0 40px clamp(20px,6vw,88px);display:grid;gap:28px}.txt h1{font-size:clamp(44px,6.2vw,96px)}
+.orb{height:100svh}
+.clock{display:flex;gap:24px;font:600 clamp(30px,4vw,52px)/1 var(--display);font-variant-numeric:tabular-nums}.clock small{display:block;font:400 14px/1.6 var(--body);color:var(--mute)}
+form{display:grid;gap:8px;max-width:440px}form div{display:flex;gap:10px}form .btn{flex:none}.msg{min-height:24px;font-size:15px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.orb{height:42svh;order:-1}.txt{padding:8px 20px 40px}}@media(max-width:440px){form div{flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<div class="txt"><h1>Markets that stay up late.</h1><p class="mute" style="max-width:40ch;font-size:18px">Nightshift opens on Base soon. Leave an email and we will write once, on the day.</p>
+<div class="clock" id="clock" role="timer" aria-label="Time until opening"></div>
+<form id="f" novalidate><label for="mail">Email</label><div><input class="input" id="mail" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn">Notify me</button></div><p class="msg" id="msg" role="status"></p></form></div>
+<div class="orb"><canvas data-field="orb" data-cell="10" aria-hidden="true"></canvas></div>
+</main>
+<script>
+// Set your date, for example new Date('2027-03-01T15:00:00Z'). The sample always sits 12 days ahead.
+const OPENS=new Date(Date.now()+12*864e5+5*36e5);
+const tick=()=>{const s=Math.max(0,(OPENS-Date.now())/1000|0);document.getElementById('clock').innerHTML=[[s/86400|0,'days'],[(s/3600|0)%24,'hours'],[(s/60|0)%60,'minutes'],[s%60,'seconds']].map(([n,l])=>`<div>${String(n).padStart(2,'0')}<small>${l}</small></div>`).join('')};
+tick();setInterval(tick,1000);
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const m=document.getElementById('mail'),out=document.getElementById('msg');
+if(!m.value||!m.checkValidity()){out.textContent='Enter an email address like you@example.com';m.focus();return}
+// Send m.value to your own list here.
+out.textContent='Looks good. This demo does not store it.'};
+</script>
+</body>
+</html>

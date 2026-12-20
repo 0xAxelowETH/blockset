@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>GIF frames</title>
+<!-- Lays out every frame of a character's GIF on one transparent sheet, 10 per row, 420 x 360 each, 25 a second.
+     Open with ?still&who=crab, crush, builder, cast or whale. docs/gif.py turns a screenshot of it into the GIFs. -->
+<style>body{margin:0;background:transparent}canvas{display:block}</style>
+<canvas id="sheet"></canvas>
+<script src="../core/crab.js"></script>
+<script src="../core/builder.js"></script>
+<script src="../core/cast.js"></script>
+<script src="../core/whale.js"></script>
+<script>
+const COLS = 10, W = 420, H = 360, STEP = .04, sheet = document.getElementById('sheet'), ctx = sheet.getContext('2d');
+const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+const crab = (n, total) => { // walk on the spot, then snap the claws
+  const t = n * STEP, walk = ease(t / .25) * (1 - ease((t - 1.7) / .25)), raise = ease((t - 1.8) / .3) * (1 - ease((t - 2.85) / .3));
+  const feet = Crab.LEGS.map((l, i) => {
+    const p = (t / .4 + (i % 2) / 2) % 1, swing = p > .55, k = swing ? ease((p - .55) / .45) : p / .55;
+    return { x: l.home[0] + (swing ? -9 + 18 * k : 9 - 18 * k) * walk, y: l.home[1], lift: swing ? Math.sin((p - .55) / .45 * Math.PI) * 8 * walk : 0 };
+  });
+  const open = [0, 1].map(s => { const idle = .34 + .16 * Math.sin(t / total * Math.PI * 4 + s * 2); return idle + (.5 + .5 * Math.cos((t - 1.8) * 12 + s * .6) - idle) * raise; });
+  ctx.translate(190, 240); ctx.scale(2.5, 2.5);
+  Crab.draw(ctx, { feet, raise, open, blink: t > 1 && t < 1.2 ? Math.sin((t - 1) / .2 * Math.PI) : 0, lookX: .9 * walk, lookY: .1, bob: Math.sin(t / .4 * Math.PI * 4) * 2 * walk, sway: t / total * Math.PI * 4 });
+};
+const crush = n => { // reach over, three squeezes, then a new block drops in
+  const t = n * STEP, reach = ease(t / .5) * (1 - ease((t - 2.3) / .4)), q = (t - .5) / .6, k = Math.floor(q), p = q - k, busy = q >= 0 && q < 2.5;
+  const grip = !busy ? 0 : p < .5 ? ease(p / .5) : p < .8 ? 1 : 1 - ease((p - .8) / .2), hits = q < .5 ? 0 : q < 1.5 ? 1 : q < 2.5 ? 2 : 3, broke = 2;
+  const jaw = q < 2.5 ? 1 - grip * (.28 + Math.min(2, Math.max(0, k)) * .07) : Math.max(0, .6 - (t - broke) * 9), glad = ease((t - 2.65) / .2) * (1 - ease((t - 3.45) / .28));
+  ctx.translate(132, 232); ctx.scale(2, 2);
+  if (hits < 3) Crab.drawBlock(ctx, 94, 46, hits, busy && p >= .5 && p < .75 && q > .5 ? (n % 2 ? 2 : -2) : 0, grip * (.4 + Math.max(0, k) * .3)); else Crab.drawShards(ctx, 94, 46, t - broke);
+  if (t > 3.2) Crab.drawBlock(ctx, 94, 46 - Math.round(60 * Math.max(0, 1 - (t - 3.2) / .3) ** 2) * 2);
+  const snap = Math.abs(Math.sin(t * 12));
+  Crab.draw(ctx, { feet: Crab.LEGS.map(l => ({ x: l.home[0], y: l.home[1], lift: 0 })), raise: glad, open: [.35 + .5 * glad * snap, .35 + .5 * glad * snap], lookX: .9, lookY: .5 * (1 - glad), bob: grip > .6 ? 2 : 0, reach, jaw });
+};
+const trip = Whale.plan(60, 51, 'loop'), blue = Whale.palette(), whale = (n, total) => Whale.draw(ctx, trip, 7, n * STEP / total * trip.length, blue);
+const builder = n => { ctx.translate(156, 204); ctx.scale(2.5, 2.5); Builder.draw(ctx, n * STEP); };
+const [draw, seconds] = { builder: [builder, Builder.LOOP], crush: [crush, 4], whale: [whale, 9.6], cast: [n => Cast.names.forEach((name, i) => { ctx.save(); ctx.beginPath(); ctx.rect(i % 3 * 140, (i / 3 | 0) * 180, 140, 180); ctx.clip(); ctx.translate(i % 3 * 140 + 70, (i / 3 | 0) * 180 + 112); Cast.draw(ctx, name, n * STEP); ctx.restore(); }), Cast.LOOP] }[new URLSearchParams(location.search).get('who')] || [crab, 3.2];
+const N = Math.ceil(seconds / STEP / COLS) * COLS;
+sheet.width = W * COLS; sheet.height = H * N / COLS;
+for (let n = 0; n < N; n++) {
+  const x = n % COLS * W, y = Math.floor(n / COLS) * H;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, W, H); ctx.clip(); ctx.translate(x, y); draw(n, seconds); ctx.restore();
+}
+</script>

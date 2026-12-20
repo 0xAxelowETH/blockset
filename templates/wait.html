@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="arcade" data-intro="mine">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waiting room</title>
+<meta name="description" content="A small game to play while a transaction confirms.">
+<link rel="stylesheet" href="../core/blocks.css">
+<link rel="stylesheet" href="../core/loaders.css">
+<script src="../core/blocks.js"></script>
+<script src="../core/pixels.js" defer></script>
+<style>
+main{padding-block:8px 56px;display:grid;gap:22px}h1{font-size:clamp(42px,7vw,92px)}
+.game{position:relative;padding:0;overflow:hidden}.game canvas{width:100%;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
+.hud{position:absolute;inset:14px 18px auto;display:flex;justify-content:space-between;font:600 clamp(16px,2.4vw,26px)/1 var(--display);pointer-events:none}
+.msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;font:600 clamp(20px,3.4vw,38px)/1.1 var(--display);pointer-events:none;padding-bottom:14%}.msg button{pointer-events:auto}
+.tx{padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center}.tx .cells{grid-column:1/-1}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="#">waiting room</a><nav aria-label="Account"><button data-connect>Connect</button></nav></div></header>
+<main class="wrap">
+<h1>Jump while it confirms</h1>
+<section class="panel game"><canvas id="g" width="200" height="84" tabindex="0" role="img" aria-label="Game: a blue block runs and jumps over obstacles. Press Space to jump."></canvas><div class="hud" aria-hidden="true"><span id="pts">0</span><span id="best">Best 0</span></div><div class="msg" id="msg"><span id="line">Space, click or tap to jump</span><button class="btn block" id="play">Play</button></div></section>
+<section class="panel tx"><div><h3 id="what" role="status">Sending 25 USDC</h3><p class="mute" id="sub">Confirmation 0 of 10</p></div><button class="btn alt" id="again">Send again</button><div class="cells" id="bar" role="progressbar" aria-label="Confirmations" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div></section>
+<p class="mute" style="font-size:14px">Sample transaction. Call setConfirmations() from your own receipt watcher.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),g=$('g'),x=g.getContext('2d'),W=200,H=84,FLOOR=70;
+// --- The transaction
+let timer;const setConfirmations=n=>{$('bar').style.setProperty('--v',n*10+'%');$('bar').setAttribute('aria-valuenow',n);$('sub').textContent=`Confirmation ${n} of 10`;$('what').textContent=n<10?'Sending 25 USDC':'Sent 25 USDC'};
+const send=()=>{clearInterval(timer);let n=0;setConfirmations(0);timer=setInterval(()=>{setConfirmations(++n);if(n>=10){clearInterval(timer);Blocks.toast('Confirmed (demo)')}},2000)};$('again').onclick=send;send();
+// --- The game: a 200 by 84 pixel world
+let on=false,y=0,v=0,t=0,speed,things,coins,next,pts=0,best=0,last,colours={};
+const read=()=>{const s=getComputedStyle(document.documentElement);for(const k of ['ink','accent','soft','mid','pop','panel'])colours[k]=s.getPropertyValue('--'+k).trim()};
+const r=(c,a,b,w,h)=>{x.fillStyle=colours[c]||c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+const block=(a,b,n,c='accent')=>{r('ink',a-1,b-1,n+2,n+2);r(c,a,b,n,n);r('#ffffff66',a,b,n,2);r('#00000044',a,b+n-2,n,2)};
+const reset=()=>{y=0;v=0;speed=78;things=[];coins=[];next=1;pts=0};
+const draw=()=>{read();r('panel',0,0,W,H);for(let k=0;k<5;k++){const a=((k*53-t*speed*.18)%250+250)%250-30;r('soft',a,24+k%3*8,26,6);r('soft',a+6,20+k%3*8,14,4)}
+r('ink',0,FLOOR,W,H-FLOOR);for(let k=0;k<12;k++)r('mid',((k*20-t*speed)%240+240)%240-20,FLOOR+5,9,2);
+for(const c of coins){r('ink',c.x-1,c.y-1,7,9);r('#ffc928',c.x,c.y,5,7);r('#ffffff',c.x+1,c.y+1,1,4)}
+for(const b of things)for(let k=0;k<b.n;k++)block(b.x,FLOOR-11-k*12,10,'pop');
+const b=FLOOR-15-y,s=Math.floor(t*12)%2;block(26,b,12);r('#ffffff',32,b+3,2,5);r('#ffffff',36,b+3,2,5);if(y>0){r('ink',27,b+13,3,1);r('ink',34,b+13,3,1)}else{r('ink',27+s,b+13,3,2);r('ink',34-s,b+13,3,2)}
+$('pts').textContent=Math.floor(pts);$('best').textContent='Best '+best};
+const over=()=>{on=false;best=Math.max(best,Math.floor(pts));$('line').textContent=`${Math.floor(pts)} points`;$('play').textContent='Play again';$('msg').hidden=false;draw()};
+const tick=now=>{if(!on)return;const dt=Math.min(.033,(now-last)/1000);last=now;t+=dt;speed+=dt*1.6;pts+=dt*10;next-=dt;
+v-=420*dt;y=Math.max(0,y+v*dt);if(y===0)v=0;
+if(next<0){const n=Math.random()<.3?2:1;things.push({x:W+6,n});if(Math.random()<.6)coins.push({x:W+9,y:FLOOR-30-n*12});next=.95+Math.random()*.9}
+for(const l of [things,coins])for(const q of l)q.x-=speed*dt;things=things.filter(q=>q.x>-14);
+const b=FLOOR-15-y;coins=coins.filter(c=>{const hit=c.x<40&&c.x+5>25&&c.y<b+14&&c.y+7>b;if(hit)pts+=25;return!hit&&c.x>-8});
+if(things.some(q=>q.x<36&&q.x+10>28&&b+14>FLOOR-q.n*12+1))return over();draw();requestAnimationFrame(tick)};
+const jump=()=>{if(on&&y===0)v=172},play=()=>{reset();on=true;$('msg').hidden=true;g.focus({preventScroll:true});last=performance.now();requestAnimationFrame(tick)};
+$('play').onclick=play;g.onpointerdown=()=>on?jump():play();
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='ArrowUp')&&on&&!e.target.closest('button,a,input')){e.preventDefault();jump()}else if(e.key===' '&&e.target===g){e.preventDefault();play()}});
+document.addEventListener('visibilitychange',()=>{last=performance.now()});
+new MutationObserver(draw).observe(document.documentElement,{attributeFilter:['data-vibe']});
+reset();things=[{x:96,n:1},{x:160,n:2}];coins=[{x:163,y:18}];draw();
+</script>
+</body>
+</html>

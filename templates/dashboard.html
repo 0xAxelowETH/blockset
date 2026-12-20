@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="midnight" data-intro="shutter" data-intro-text="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio</title>
+<meta name="description" content="A wallet dashboard with balances, history and activity.">
+<link rel="stylesheet" href="../core/blocks.css">
+<link rel="stylesheet" href="../core/loaders.css">
+<script src="../core/blocks.js"></script>
+<style>
+main{padding-block:16px 72px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:28px}
+.head h1{font-size:clamp(46px,8vw,104px)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}.grid>*{padding:24px}
+.chart{grid-column:span 12}.hold{grid-column:span 7}.act{grid-column:span 5}
+.cols{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;height:230px;margin-top:20px}
+.cols button{border:0;padding:0;height:100%;background:none;display:flex;align-items:end;cursor:pointer}
+.cols i{width:100%;height:var(--h);background:repeating-linear-gradient(0deg,var(--c,var(--mid)) 0 9px,transparent 9px 11px)}
+.cols .on{--c:var(--accent)}
+.axis{display:flex;justify-content:space-between;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:14px}th{font-weight:500;font-size:14px;color:var(--mute);text-align:left}td,th{padding:13px 0;border-top:1px solid var(--line)}tr:first-child th{border:0}td:nth-child(n+2),th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{font-weight:600}td:first-child::before{content:"";display:inline-block;width:14px;height:14px;margin-right:12px;background:var(--c);vertical-align:-1px}
+.act li{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:13px 0;border-top:1px solid var(--line);gap:0 12px}.act li:first-child{border:0}.act small{color:var(--mute);font-size:14px}.act ul{margin-top:8px}
+@media(max-width:900px){.hold,.act{grid-column:span 12}}@media(max-width:560px){.head{grid-template-columns:minmax(0,1fr)}.head .tag{justify-self:start}.grid>*{padding:18px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="#">portfolio</a><nav aria-label="Account"><button class="opt" id="refresh">Refresh</button><button data-connect>Connect</button></nav></div></header>
+<main class="wrap">
+<div class="head"><div><p class="mute" id="when">Total balance</p><h1 id="total"></h1></div><span class="tag" data-block>Base mainnet</span></div>
+<div class="grid">
+<section class="panel chart"><h3>Last 30 days</h3><div class="cols" id="cols"></div><div class="axis mute mono"><span>29 days ago</span><span>Today</span></div></section>
+<section class="panel hold"><h3>Holdings</h3><div id="hold"></div></section>
+<section class="panel act"><h3>Activity</h3><ul id="act"></ul></section>
+</div><p class="mute" style="margin-top:24px;font-size:14px">Sample data. Connecting a wallet shows its address and does not load its balances.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+// Replace these arrays with your indexer's response. Escape any token name that comes from the chain.
+const tokens=[['ETH',1.8,3000,'#8c9eff'],['USDC',2150,1,'#4a90e2'],['cbBTC',.015,90000,'#f7a13d'],['AERO',640,.75,'#ff6b6b']];
+const activity=[['Received USDC','From 0x4e1b…a90c','+240.00'],['Swapped ETH to USDC','0.1 ETH','+300.00'],['Sent ETH','To 0x9f02…11de','−0.05'],['Approved USDC','Limit 500','']];
+const total=tokens.reduce((s,t)=>s+t[1]*t[2],0);
+const days=Array.from({length:30},(_,i)=>i===29?total:total*(.72+i*.0085+.045*Math.sin(i*.9)+.02*Math.sin(i*2.3)));
+const max=Math.max(...days),ago=i=>i===29?'Today':`${29-i} day${i===28?'':'s'} ago`;
+$('cols').innerHTML=days.map((v,i)=>`<button data-i="${i}" aria-label="${ago(i)}, ${usd(v)}"><i style="--h:${v/max*100}%"></i></button>`).join('');
+const pick=i=>{$('total').textContent=usd(days[i]);$('when').textContent=i===29?'Total balance':'Balance '+ago(i);[...$('cols').children].forEach((b,j)=>b.classList.toggle('on',j===i))};
+for(const ev of ['pointerover','focusin','click'])$('cols').addEventListener(ev,e=>{const b=e.target.closest('[data-i]');if(b)pick(+b.dataset.i)});
+$('cols').onpointerleave=()=>pick(29);pick(29);
+const rows=()=>{$('hold').innerHTML='<table><tr><th>Token</th><th>Amount</th><th>Value</th></tr>'+tokens.map(([s,a,p,c])=>`<tr><td style="--c:${c}">${s}</td><td>${a.toLocaleString('en-US',{maximumFractionDigits:6})}</td><td>${usd(a*p)}</td></tr>`).join('')+'</table>'};
+rows();
+$('act').innerHTML=activity.map(([t,s,v])=>`<li><b>${t}</b><span>${v}</span><small>${s}</small></li>`).join('');
+$('refresh').onclick=()=>{$('hold').innerHTML='<div style="display:grid;gap:22px;padding-top:24px">'+'<span class="ld ld-skeleton"><i></i><i></i><i></i></span>'.repeat(4)+'</div>';setTimeout(rows,1600)};
+</script>
+</body>
+</html>

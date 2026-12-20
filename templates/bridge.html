@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="blueprint" data-intro="mine">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crossing</title>
+<meta name="description" content="Move ETH or USDC from another network to Base.">
+<link rel="stylesheet" href="../core/blocks.css">
+<link rel="stylesheet" href="../core/loaders.css">
+<script src="../core/blocks.js"></script>
+<script src="../core/pixels.js" defer></script>
+<style>
+main{display:grid;grid-template-columns:6fr 5fr;gap:clamp(28px,5vw,72px);align-items:center;min-height:calc(100svh - 90px);padding-block:8px 48px}
+h1{font-size:clamp(50px,8vw,116px)}.pic{width:min(540px,100%);margin-top:28px}
+.box{padding:24px;display:grid;gap:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two>div,.f{display:grid;gap:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px}dd{text-align:right}
+.steps{display:grid;gap:0}.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;padding:12px 0;align-items:center}.steps li::before{content:"";width:20px;height:20px;border:2px solid var(--line)}.steps .on::before{background:var(--pop);border-color:var(--pop);animation:blink 1s steps(2) infinite}.steps .done::before{background:var(--ink);border-color:var(--ink)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.pic{max-width:300px}}@media(prefers-reduced-motion:reduce){.steps .on::before{animation:none}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="#">Crossing</a><nav aria-label="Account"><button data-connect>Connect</button></nav></div></header>
+<main class="wrap">
+<div><h1>Bring it over to&nbsp;Base</h1><canvas class="pic" data-pixel="bridge" role="img" aria-label="Blocks crossing a bridge"></canvas></div>
+<section class="panel box">
+<form id="f" style="display:contents">
+<div class="two"><div><label for="from">From</label><select class="input" id="from"><option>Ethereum</option><option>Arbitrum</option><option>OP Mainnet</option></select></div><div><label for="coin">Token</label><select class="input" id="coin"><option>ETH</option><option>USDC</option></select></div></div>
+<div class="f"><label for="amt">Amount</label><input class="input" id="amt" inputmode="decimal" autocomplete="off" value="0.25"></div>
+<dl><dt class="mute">You receive on Base</dt><dd id="out"></dd><dt class="mute">Fee, sample</dt><dd id="fee"></dd><dt class="mute">Time, sample</dt><dd id="time"></dd></dl>
+<button class="btn" id="go">Review crossing</button></form>
+<div id="run" hidden><h3 id="head"></h3><ol class="steps" id="steps"></ol><button class="btn" id="again" hidden>Start another</button></div>
+<small>Demo. No transaction is made.</small></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),FEE={ETH:.0004,USDC:1.2},MIN={Ethereum:'About 3 minutes',Arbitrum:'About 1 minute','OP Mainnet':'About 1 minute'};let ready=false;
+const fmt=(n,c)=>n.toLocaleString('en-US',{maximumFractionDigits:c==='ETH'?6:2})+' '+c;
+const read=()=>{const c=$('coin').value,n=Number($('amt').value),out=n-FEE[c],ok=out>0&&n<1e9;$('out').textContent=ok?fmt(out,c):'Enter more than the fee';$('fee').textContent=fmt(FEE[c],c);$('time').textContent=MIN[$('from').value];$('go').disabled=!ok;return{c,n,out}};
+$('f').oninput=()=>{ready=false;$('go').textContent='Review crossing';read()};
+$('f').onsubmit=e=>{e.preventDefault();const{c,n}=read();if($('go').disabled)return;if(!ready){ready=true;$('go').textContent=`Send ${fmt(n,c)} to Base`;return}
+const names=[`Confirm in your wallet`,`Wait for ${$('from').value}`,'Cross over','Arrive on Base'];$('f').style.display='none';$('run').hidden=false;$('head').textContent=fmt(n,c)+' on its way';$('again').hidden=true;
+let k=0;const draw=()=>{$('steps').innerHTML=names.map((s,i)=>`<li class="${i<k?'done':i===k?'on':''}"${i===k?' aria-current="step"':''}>${s}</li>`).join('')};draw();
+const id=setInterval(()=>{k++;draw();if(k===names.length){clearInterval(id);$('head').textContent='Arrived on Base';$('again').hidden=false}},1500)};
+$('again').onclick=()=>{$('run').hidden=true;$('f').style.display='contents';ready=false;$('go').textContent='Review crossing';read()};
+read();
+</script>
+</body>
+</html>

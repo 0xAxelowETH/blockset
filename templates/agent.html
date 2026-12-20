@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-vibe="cloud" data-intro="dissolve">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foreman</title>
+<meta name="description" content="Give an onchain agent a job, a limit and an off switch.">
+<link rel="stylesheet" href="../core/blocks.css">
+<link rel="stylesheet" href="../core/loaders.css">
+<script src="../core/blocks.js"></script>
+<script src="../core/pixels.js" defer></script>
+<script src="../core/builder.js" defer></script>
+<style>
+main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;padding-block:8px 64px;align-items:start}
+.chat{padding:24px;display:grid;gap:18px}.log{display:grid;gap:14px;align-content:start;height:min(430px,56svh);overflow-y:auto;padding-right:6px}
+.log p{max-width:80%;padding:12px 16px;border-radius:min(var(--r),18px);background:var(--soft);justify-self:start}.log .me{justify-self:end;background:var(--accent);color:var(--on-accent)}
+.ask{border:var(--bw) solid var(--line);border-radius:min(var(--r),18px);padding:18px;display:grid;gap:14px;max-width:440px}.ask dl{display:grid;grid-template-columns:auto 1fr;gap:6px}.ask dd{text-align:right;font-weight:600}
+form{display:flex;gap:10px}.side{display:grid;gap:24px}.side>*{padding:24px;display:grid;gap:14px}.side canvas{width:min(250px,100%);justify-self:center}
+.meter{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent);width:var(--w);transition:width .4s}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="#">foreman</a><nav aria-label="Account"><button data-connect>Connect</button></nav></div></header>
+<main class="wrap">
+<section class="panel chat"><h1 style="font-size:clamp(34px,5vw,56px)">What should I build?</h1><div class="log" id="log" role="log" tabindex="0" aria-label="Conversation"></div>
+<div class="row" id="quick"><button class="btn alt" data-q="Swap 20 USDC to ETH">Swap 20 USDC to ETH</button><button class="btn alt" data-q="Send 60 USDC to rin.example.eth">Send 60 USDC</button></div>
+<form id="f"><input class="input" id="say" aria-label="Message" autocomplete="off" placeholder="Swap 5 USDC to ETH"><button class="btn">Send</button></form></section>
+<aside class="side"><section class="panel"><canvas data-builder role="img" aria-label="A builder hammering a block"></canvas><div class="row" style="justify-content:space-between"><h2 id="state" style="font-size:28px" role="status">Ready</h2><button class="btn alt" id="power">Stop agent</button></div></section>
+<section class="panel"><h3>Daily limit</h3><p><b id="spent"></b> <span class="mute" id="of"></span></p><div class="meter"><i id="bar"></i></div><label for="cap">Change the limit</label><input type="range" id="cap" min="10" max="200" step="10" value="50"><p class="mute" style="font-size:14px">The agent asks before every transaction and cannot go over this limit.</p></section></aside>
+</main>
+<footer class="foot"><div class="wrap"><span>Demo agent with scripted replies. Nothing is sent. Enforce limits in the wallet or contract, not only in this page.</span></div></footer>
+<script>
+const $=id=>document.getElementById(id);let spent=15,on=true,busy=false;
+const cap=()=>+$('cap').value,state=s=>{$('state').textContent=s};
+const meter=()=>{$('spent').textContent=`${spent} USDC`;$('of').textContent=`used of ${cap()} today`;$('bar').style.setProperty('--w',Math.min(100,spent/cap()*100)+'%')};
+const add=(text,who)=>{const p=document.createElement('p');p.textContent=text;if(who)p.className='me';$('log').append(p);$('log').scrollTop=1e6};
+// Replace reply() with your agent. Keep the approval card between the agent and the wallet.
+const reply=text=>{const m=text.match(/(swap|send)\s+(\d+(?:\.\d+)?)\s*usdc/i);
+if(!m)return add('I can swap or send USDC. Try “Swap 5 USDC to ETH”.');const n=+m[2];
+if(!n)return add('Tell me an amount above zero.');
+if(spent+n>cap())return add(`That needs ${n} USDC and you have ${Math.max(0,cap()-spent)} left in today’s limit. Raise the limit or use a smaller amount.`);
+const c=document.createElement('div');c.className='ask';c.innerHTML='<b>Approve this?</b><dl><dt class="mute">Action</dt><dd data-a></dd><dt class="mute">Amount</dt><dd data-n></dd></dl><div class="row"><button class="btn" data-y>Approve</button><button class="btn alt" data-x>Decline</button></div>';
+c.querySelector('[data-a]').textContent=text;c.querySelector('[data-n]').textContent=n+' USDC';$('log').append(c);$('log').scrollTop=1e6;state('Needs your approval');
+const end=()=>{c.querySelector('.row').remove();busy=false};
+c.querySelector('[data-x]').onclick=()=>{end();add('Declined. Nothing was sent.');state(on?'Ready':'Stopped')};
+c.querySelector('[data-y]').onclick=()=>{if(!on||spent+n>cap()){end();add(on?'The limit is now too low for this.':'The agent is stopped.');state(on?'Ready':'Stopped');return}
+c.querySelector('.row').innerHTML='<canvas data-pixel="sign" role="img" aria-label="Working" style="width:120px"></canvas>';Pixels.all();state('Working');spent+=n;meter();setTimeout(()=>{end();add('Done (demo). It is in a block.');state(on?'Ready':'Stopped')},2400)};return true};
+const ask=text=>{if(!text||busy)return;add(text,true);if(!on)return add('The agent is stopped. Start it to continue.');busy=true;state('Thinking');setTimeout(()=>{if(reply(text)!==true){busy=false;state(on?'Ready':'Stopped')}},700)};
+$('f').onsubmit=e=>{e.preventDefault();ask($('say').value.trim());if(!busy||$('say').value)$('say').value=''};
+$('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)};
+$('cap').oninput=meter;$('power').onclick=()=>{on=!on;$('power').textContent=on?'Stop agent':'Start agent';state(on?'Ready':'Stopped')};
+meter();add('I can swap and send USDC on Base. I ask you before each transaction.');
+</script>
+</body>
+</html>
