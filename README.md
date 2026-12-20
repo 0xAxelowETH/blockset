@@ -1,12 +1,23 @@
 # Blockset
 
-<img src="assets/crab.gif" width="260" alt="The mascot: a blue square with two white eyes, one huge claw, one small claw and six legs, walking and snapping">
+<img src="assets/whale.gif" width="420" alt="A blue whale made of square cells swims in, blows a spout of blocks and turns a somersault">
 
-Page templates, loaders and themes for crypto apps on Base. Plain HTML, CSS and JavaScript: no framework, no build, no packages to install.
+Page templates, loaders, pixel characters and themes for crypto apps on Base. Plain HTML, CSS and JavaScript: no framework, no build, no packages to install.
 
 **[Open the live demo](https://0xaxeloweth.github.io/blockset/)**
 
 [![Blockset gallery: a globe made of blocks beside the headline "Start your Base app from a block."](docs/img/index.png)](https://0xaxeloweth.github.io/blockset/)
+
+| In the kit | |
+|---|---|
+| [14 pages](#templates) | Swap, bridge, mint, portfolio, agent, live block explorer and more |
+| [22 loaders](#loaders) | A builder, nine pixel scenes and twelve in CSS |
+| [8 characters](#cast) | [A crab](#mascot) that roams the page, a builder and six more |
+| [A whale](#whale) | Made of blocks, swims across the page now and then |
+| [6 vibes](#vibes) | One attribute changes colour, type and corners |
+| [4 page intros](#page-intros) | Cover the first paint in blocks |
+| [5 pixel backgrounds](#pixel-backgrounds) | Including a globe with transfers between cities |
+| [Controls](#controls) and [wallet parts](#wallet-and-base) | Hold to sign, switches, progress, connect to Base |
 
 ## Start
 
@@ -20,15 +31,17 @@ You can also open `index.html` directly. To use one page, copy its file from `te
 
 ## Templates
 
+Click a page to open it.
+
 | | |
 |---|---|
-| ![Product site](docs/img/landing.png)<br>**Product site** `landing.html` | ![Token page](docs/img/token.png)<br>**Token page** `token.html` |
-| ![Swap](docs/img/swap.png)<br>**Swap** `swap.html` | ![Portfolio](docs/img/dashboard.png)<br>**Portfolio** `dashboard.html` |
-| ![Mint](docs/img/mint.png)<br>**Mint** `mint.html` | ![Personal site](docs/img/builder.png)<br>**Personal site** `builder.html` |
-| ![Coming soon](docs/img/soon.png)<br>**Coming soon** `soon.html` | ![Global transfer](docs/img/globe.png)<br>**Global transfer** `globe.html` |
-| ![Block explorer](docs/img/explorer.png)<br>**Block explorer** `explorer.html`, live from Base | ![Agent](docs/img/agent.png)<br>**Agent** `agent.html` |
-| ![Bridge](docs/img/bridge.png)<br>**Bridge** `bridge.html` | ![Name search](docs/img/name.png)<br>**Name search** `name.html` |
-| ![Waiting room](docs/img/wait.png)<br>**Waiting room** `wait.html`, with a game | ![Page not found](docs/img/404.png)<br>**Page not found** `404.html` |
+| [![Waiting room in motion](assets/pages/wait.gif)](https://0xaxeloweth.github.io/blockset/templates/wait.html)<br>**Waiting room** `wait.html`<br>A game to play while a transaction confirms | [![Swap in motion](assets/pages/swap.gif)](https://0xaxeloweth.github.io/blockset/templates/swap.html)<br>**Swap** `swap.html`<br>Quote, review, wallet, pending and done |
+| [![Bridge in motion](assets/pages/bridge.gif)](https://0xaxeloweth.github.io/blockset/templates/bridge.html)<br>**Bridge** `bridge.html`<br>Amount, fee and progress to arrival | [![Agent in motion](assets/pages/agent.gif)](https://0xaxeloweth.github.io/blockset/templates/agent.html)<br>**Agent** `agent.html`<br>Chat, approvals, a daily limit and an off switch |
+| [![Block explorer in motion](assets/pages/explorer.gif)](https://0xaxeloweth.github.io/blockset/templates/explorer.html)<br>**Block explorer** `explorer.html`<br>Live blocks from Base | [![Global transfer in motion](assets/pages/globe.gif)](https://0xaxeloweth.github.io/blockset/templates/globe.html)<br>**Global transfer** `globe.html`<br>Pick two cities and the globe turns to the route |
+| [![Mint in motion](assets/pages/mint.gif)](https://0xaxeloweth.github.io/blockset/templates/mint.html)<br>**Mint** `mint.html`<br>Sprites generated from the token number | [![Name search in motion](assets/pages/name.gif)](https://0xaxeloweth.github.io/blockset/templates/name.html)<br>**Name search** `name.html`<br>Check a name, see it on a card, claim it |
+| [![Token page in motion](assets/pages/token.gif)](https://0xaxeloweth.github.io/blockset/templates/token.html)<br>**Token page** `token.html`<br>Contract, launch progress, supply, how to buy | [![Portfolio in motion](assets/pages/dashboard.gif)](https://0xaxeloweth.github.io/blockset/templates/dashboard.html)<br>**Portfolio** `dashboard.html`<br>Balance history, holdings, activity |
+| [![Product site in motion](assets/pages/landing.gif)](https://0xaxeloweth.github.io/blockset/templates/landing.html)<br>**Product site** `landing.html`<br>Hero, steps, a working payment card, questions | [![Coming soon in motion](assets/pages/soon.gif)](https://0xaxeloweth.github.io/blockset/templates/soon.html)<br>**Coming soon** `soon.html`<br>Countdown and waitlist form |
+| [![Personal site in motion](assets/pages/builder.gif)](https://0xaxeloweth.github.io/blockset/templates/builder.html)<br>**Personal site** `builder.html`<br>A receipt for what you built | [![Page not found in motion](assets/pages/404.gif)](https://0xaxeloweth.github.io/blockset/templates/404.html)<br>**Page not found** `404.html`<br>An astronaut who went too far |
 
 The explorer shows real blocks. Prices, balances, swaps, mints, names and payments in the other templates are samples. Comments in the code mark where your own data goes.
 
@@ -143,7 +156,9 @@ With the builder and the crab, that makes eight. Use widths that are multiples o
 
 ## Mascot
 
-Both characters are pixel art drawn in code, so they stay sharp at any size and move at full frame rate.
+<img src="assets/crab.gif" width="330" alt="The mascot: a blue square with two white eyes, one huge claw, one small claw and six legs, walking and snapping">
+
+The crab, like every character here, is pixel art drawn in code, so it stays sharp at any size and moves at full frame rate.
 
 ```html
 <script src="core/crab.js" defer></script>
@@ -165,13 +180,21 @@ GIFs: crab [transparent](assets/crab.gif) or [on white](assets/crab-white.gif), 
 
 ## Whale
 
-<img src="assets/whale.gif" width="420" alt="Square cells form a whale that swims past and blows a spout of blue blocks">
-
 ```html
 <script src="core/whale.js" data-every="30" defer></script>
 ```
 
-Every 30 seconds or so, a whale made of square cells swims past and blows a spout of blocks. It takes turns between three routes: `loop` (a full somersault), `leap` (up, over and down) and `wave`. Its body bends along the route. Clicks pass through it, and it stays away for people who prefer reduced motion. The whale is blue in every vibe; set `--whale` for another colour. `Whale.swim()` calls it at once, for example after a large transfer, and `Whale.swim('loop')` picks the route. GIFs: [transparent](assets/whale.gif) or [on white](assets/whale-white.gif).
+The whale at the top of this page swims past every 30 seconds or so and blows a spout of blocks. Clicks pass through it, and it stays away for people who prefer reduced motion.
+
+| Call or setting | What it does |
+|---|---|
+| `Whale.swim()` | Calls the whale at once, for example after a large transfer |
+| `Whale.swim('loop')` | Picks the route: `loop` is a full somersault, `leap` goes up, over and down, `wave` rises and falls. Without a name it takes turns |
+| `Whale.stop()`, `Whale.start()` | Turn the visits off and on |
+| `data-every="30"` | Pause between visits, in seconds |
+| `--whale` | CSS variable for the body colour. It is blue in every vibe until you set it |
+
+GIFs: [transparent](assets/whale.gif) or [on white](assets/whale-white.gif).
 
 ## Page intros
 
@@ -204,6 +227,10 @@ Choose `globe`, `tide`, `orb`, `rain` or `life`. `data-cell` is the size of one 
 `data-connect` uses the injected wallet (`window.ethereum`) and never requests a signature or a transaction. For WalletConnect, Coinbase Smart Wallet or contract calls, add [wagmi](https://wagmi.sh) or [viem](https://viem.sh).
 
 Pages contact two outside services: Google Fonts, and `https://mainnet.base.org` for the block number and the explorer. That public endpoint is rate limited, so use your own RPC in production.
+
+## Link previews
+
+Every page has `og:` tags and its own preview image, so a shared link shows a card. They point at this repo's demo, so change `og:url` and `og:image` when you copy a page. [docs/og.html](docs/og.html) draws the gallery's card at 1280 x 640; edit it and take a screenshot to make your own.
 
 ## Building with an AI agent
 
